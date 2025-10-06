@@ -1,21 +1,28 @@
 # Image Node officielle
 FROM node:18-alpine
 
-# Répertoire de travail dans le conteneur
+# Variable d'environnement pour le dépôt Git
+ARG GIT_REPO=https://github.com/scorpiFr/docker-simple-node.git
+
+# Répertoire de travail
 WORKDIR /usr/src/app
 
-# Copie package.json et package-lock.json (si existant)
-COPY package*.json ./
+# Installation de git
+RUN apk add --no-cache git
 
-# Installe les dépendances
-RUN npm install
+# Cloner le dépôt
+RUN git clone $GIT_REPO app
 
-# Copie tout le projet
-COPY . .
+# Définir le dossier de travail sur le projet cloné
+WORKDIR /usr/src/app/app
 
-# Expose le port 4000 du conteneur
+# Installer les dépendances Node
+RUN npm install --production
+
+# Exposer le port (à adapter selon ton projet Node)
 EXPOSE 4000
 
-# Commande pour démarrer l'app
+# Lancer l'application
 CMD ["node", "server.js"]
+
 
